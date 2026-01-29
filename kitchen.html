@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบครัว - ร้านอาหารออนไลน์</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Kanit:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="kitchen-main.css">
+</head>
+<body>
+    <div class="kitchen-container">
+        <!-- Sidebar -->
+        <aside class="kitchen-sidebar">
+            <div class="shop-info">
+                <h2><i class="fas fa-utensils"></i> ครัว</h2>
+                <p id="shopNameDisplay">ป้าเปิ้ลสุดสวย</p>
+                <p><i class="fas fa-clock"></i> 09:00 - 17:00</p>
+                <p id="currentTime"></p>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>แดชบอร์ด</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#products" class="nav-link" data-section="products">
+                            <i class="fas fa-box"></i>
+                            <span>สินค้า <span id="totalProductCount" class="badge">0</span></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#orders" class="nav-link" data-section="orders">
+                            <i class="fas fa-receipt"></i>
+                            <span>คำสั่งซื้อ 
+                                <span id="pendingOrderCount" class="badge" style="background: #f39c12;">0</span>
+                                <span id="preparingOrderCount" class="badge" style="background: #3498db;">0</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#import" class="nav-link" data-section="import">
+                            <i class="fas fa-file-import"></i>
+                            <span>นำเข้า/ส่งออก</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-danger" style="width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="kitchen-main">
+            <!-- Header -->
+            <header class="main-header">
+                <h1>ระบบจัดการครัว</h1>
+                <div class="header-actions">
+                    
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #3498db;">
+                        <i class="fas fa-receipt" style="color: white;"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>รอการยืนยัน</h3>
+                        <div class="stat-number" id="pendingOrdersCount">0</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f39c12;">
+                        <i class="fas fa-utensils" style="color: white;"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>กำลังเตรียม</h3>
+                        <div class="stat-number" id="preparingOrdersCount">0</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #2ecc71;">
+                        <i class="fas fa-check-circle" style="color: white;"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>วันนี้</h3>
+                        <div class="stat-number" id="todayOrdersCount">0</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #9b59b6;">
+                        <i class="fas fa-box" style="color: white;"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>สินค้าทั้งหมด</h3>
+                        <div class="stat-number" id="totalProductsCount">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Section -->
+            <section id="productsSection" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-box"></i> จัดการสินค้า</h2>
+                    <div class="action-buttons">
+                        <button id="refreshProductsBtn" class="btn btn-secondary">
+                            <i class="fas fa-sync-alt"></i> รีเฟรช
+                        </button>
+                        <button id="addProductBtn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> เพิ่มสินค้า
+                        </button>
+                        <button id="importJsonBtn" class="btn btn-success">
+                            <i class="fas fa-file-import"></i> นำเข้า
+                        </button>
+                        <button id="exportJsonBtn" class="btn btn-success">
+                            <i class="fas fa-file-export"></i> ส่งออก
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="productsGrid" class="products-grid">
+                    <!-- ผลิตภัณฑ์จะถูกแสดงที่นี่ -->
+                </div>
+            </section>
+            
+            <!-- Orders Section -->
+            <section id="ordersSection" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-receipt"></i> คำสั่งซื้อ</h2>
+                    <div class="action-buttons">
+                        <div class="filter-section">
+                            <span class="filter-label">สถานะ:</span>
+                            <select id="orderFilter" class="filter-select">
+                                <option value="pending">รอการยืนยัน</option>
+                                <option value="preparing">กำลังเตรียม</option>
+                                <option value="completed">เสร็จสิ้น</option>
+                                <option value="all">ทั้งหมด</option>
+                            </select>
+                        </div>
+                        <button id="refreshOrdersBtn" class="btn btn-secondary">
+                            <i class="fas fa-sync-alt"></i> รีเฟรช
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="ordersList" class="orders-list">
+                    <!-- คำสั่งซื้อจะถูกแสดงที่นี่ -->
+                </div>
+            </section>
+            
+            <!-- Footer -->
+            <footer style="margin-top: 50px; padding: 20px; text-align: center; color: #7f8c8d; border-top: 1px solid #ddd;">
+                <p>ระบบครัว © 2023 - พัฒนาโดย ร้านอาหารออนไลน์</p>
+                <p style="font-size: 0.9rem;">รหัสผ่านเข้าครัว: <strong>123</strong></p>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- Product Modal -->
+    <div id="productModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">เพิ่มสินค้าใหม่</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <input type="hidden" id="productId">
+                    
+                    <div class="form-group">
+                        <label for="productName">ชื่อสินค้า *</label>
+                        <input type="text" id="productName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productDescription">คำอธิบาย</label>
+                        <textarea id="productDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productPrice">ราคา (บาท) *</label>
+                        <input type="number" id="productPrice" class="form-control" step="0.01" min="0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productCategory">หมวดหมู่</label>
+                        <select id="productCategory" class="form-control">
+                            <option value="food">อาหารจานหลัก</option>
+                            <option value="noodle">ก๋วยเตี๋ยว</option>
+                            <option value="drink">เครื่องดื่ม</option>
+                            <option value="dessert">ของหวาน</option>
+                            <option value="appetizer">อาหารว่าง</option>
+                            <option value="isan">อาหารอีสาน</option>
+                            <option value="other">อื่นๆ</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="productAvailable" checked>
+                            พร้อมขาย
+                        </label>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" id="cancelProductBtn" class="btn btn-secondary">ยกเลิก</button>
+                        <button type="button" id="saveProductBtn" class="btn btn-primary">บันทึก</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Import Modal -->
+    <div id="importModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>นำเข้าจาก JSON</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>เลือกไฟล์ JSON ที่ต้องการนำเข้าข้อมูลสินค้า</p>
+                
+                <div class="form-group">
+                    <label for="jsonFileInput">เลือกไฟล์ JSON</label>
+                    <input type="file" id="jsonFileInput" accept=".json" class="form-control">
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>ข้อควรทราบ:</strong> ไฟล์ JSON ต้องมีโครงสร้างตามรูปแบบมาตรฐาน
+                    <br><small>ดาวน์โหลดตัวอย่างไฟล์: <a href="sample-menu.json" download>sample-menu.json</a></small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="cancelImportBtn" class="btn btn-secondary">ยกเลิก</button>
+                    <button type="button" id="confirmImportBtn" class="btn btn-primary">นำเข้า</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script type="module" src="../app/kitchen-app.js"></script>
+    
+    <script>
+        // อัพเดทเวลาใน real-time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = 
+                now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        // อัพเดทเวลาทุกนาที
+        updateTime();
+        setInterval(updateTime, 60000);
+        
+        // ตรวจสอบ session ทุก 30 วินาที
+        setInterval(() => {
+            if (window.kitchenApp && !window.kitchenApp.auth.hasKitchenAccess()) {
+                alert('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+                window.location.href = 'index.html';
+            }
+        }, 30000);
+        
+        // ฟังก์ชันช่วยเหลือสำหรับ debug
+        window.debugKitchen = function() {
+            console.log('=== DEBUG KITCHEN ===');
+            console.log('sessionStorage kitchenAccess:', sessionStorage.getItem('kitchenAccess'));
+            console.log('localStorage kitchenAccess:', localStorage.getItem('kitchenAccess'));
+            console.log('kitchenApp:', window.kitchenApp);
+            console.log('kitchenApp.auth:', window.kitchenApp?.auth);
+            console.log('====================');
+        };
+    </script>
+</body>
+</html>

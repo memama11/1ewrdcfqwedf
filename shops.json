@@ -1,0 +1,26 @@
+
+{
+  "shops": [
+    {
+      "name": "ป้าสี",
+      "description": "อาหารตามสั่งและก๋วยเตี๋ยว",
+      "openingHours": "08:00 - 18:00",
+      "isActive": true,
+      "order": 1
+    },
+    {
+      "name": "ป้าเปิ้ลสุดสวย",
+      "description": "อาหารตามสั่ง",
+      "openingHours": "09:00 - 17:00",
+      "isActive": true,
+      "order": 2
+    },
+    {
+      "name": "ป้ามิตรสุดเก๋",
+      "description": "ก๋วยเตี๋ยวสูตรเด็ด",
+      "openingHours": "07:00 - 19:00",
+      "isActive": true,
+      "order": 3
+    }
+  ]
+}

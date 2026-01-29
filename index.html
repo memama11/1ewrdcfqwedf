@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ร้านอาหารออนไลน์ - วิทยาลัยอาชีวศึกษาลำปาง</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍜</text></svg>">
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="styles\main.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <link rel="stylesheet" href="styles/qr.css">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Emergency CSS (fallback) -->
+    <style>
+        /* ใช้เฉพาะถ้าไฟล์ CSS หลักไม่โหลด */
+        .css-fallback * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        .css-fallback {
+            background: #f5f5f5;
+            color: #333;
+            font-family: 'Kanit', sans-serif;
+        }
+        
+        .css-fallback .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        .css-fallback .notification {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+ 
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <h1>ร้านอาหารออนไลน์<br>วิทยาลัยอาชีวศึกษาลำปาง</h1>
+            </div>
+            
+            <!-- Shop Selector -->
+            <div class="shop-selector-container">
+                <div class="shop-selector">
+                    <label for="shopSelector" class="shop-selector-label">
+                        <i class="fas fa-store"></i> เลือกร้าน:
+                    </label>
+                    <select id="shopSelector" class="shop-select">
+                        <option value="">กำลังโหลดร้านค้า...</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Cart Icon -->
+            <div class="cart-icon-container">
+                <div class="cart-icon" id="cartIcon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+                <div class="cart-label">ตะกร้า</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Welcome Banner -->
+            <section class="welcome-section">
+                <h2>ยินดีต้อนรับสู่ศูนย์อาหาร</h2>
+                <p>เลือกร้านค้าและสั่งอาหารอร่อยได้จากเมนูด้านล่าง</p>
+                <div class="current-shop" id="currentShopInfo">
+                    <i class="fas fa-store"></i>
+                    <div class="current-shop-content">
+                        <div class="shop-details">
+                            <span class="shop-name">กำลังโหลด...</span>
+                            <span class="shop-description">เลือกร้านค้าจากเมนูด้านบน</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu Section -->
+            <section class="menu-section">
+                <h2><i class="fas fa-utensils"></i> เมนูอาหาร</h2>
+                
+                <!-- Category Filters -->
+                <div class="menu-filters">
+                    <button class="filter-btn active" data-category="all">ทั้งหมด</button>
+                    <button class="filter-btn" data-category="food">อาหารตามสั่ง</button>
+                    <button class="filter-btn" data-category="noodle">ก๋วยเตี๋ยว</button>
+                    <button class="filter-btn" data-category="dessert">ของหวาน</button>
+                    <button class="filter-btn" data-category="drink">เครื่องดื่ม</button>
+                    <button class="filter-btn" data-category="isan">อาหารอีสาน</button>
+                </div>
+                
+                <!-- Menu Grid -->
+                <div class="menu-grid" id="menuGrid">
+                    <div class="menu-loading">
+                        <div class="loading-spinner"></div>
+                        <p>กำลังโหลดเมนู...</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-shopping-cart"></i> ตะกร้าสินค้า</h3>
+                <div class="cart-shop-info" id="cartShopInfo">ร้าน: กำลังโหลด...</div>
+                <button class="close-modal" id="closeCart">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Empty Cart State -->
+                <div class="empty-cart-state" id="emptyCartState">
+                    <i class="fas fa-shopping-basket"></i>
+                    <h4>ตะกร้าว่างเปล่า</h4>
+                    <p>เพิ่มเมนูอาหารลงตะกร้าสินค้าของคุณ</p>
+                </div>
+                
+                <!-- Cart Items -->
+                <div class="cart-items-container" id="cartItemsContainer" style="display: none;">
+                    <div class="cart-items" id="cartItems">
+                        <!-- Cart items will be loaded here -->
+                    </div>
+                    
+                    <!-- Cart Summary -->
+                    <div class="cart-summary" id="cartSummary">
+                        <div class="summary-row">
+                            <span>จำนวนสินค้า:</span>
+                            <span id="totalItems">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>ยอดรวม:</span>
+                            <span class="total-price" id="totalPrice">0.00</span> บาท
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="continueShopping">เลือกสินค้าต่อ</button>
+                <button class="btn btn-primary" id="confirmOrder">สั่งอาหารและชำระเงิน</button>
+            </div>
+        </div>
+    </div>
+
+     <div class="tech-stack">
+                <span class="tech-badge">Firebase</span>
+                <span class="tech-badge">JavaScript</span>
+                <span class="tech-badge">JSON API</span>
+                <span class="tech-badge">Responsive Design</span>
+            </div>
+    <!-- Payment QR Code Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-content payment-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-qrcode"></i> ชำระเงินด้วย QR Code</h3>
+                <button class="close-modal" id="closePayment">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-info">
+                    <!-- Payment Status -->
+                    <div class="payment-status" id="paymentStatus">
+                        <div class="payment-pending">
+                            <i class="fas fa-qrcode"></i>
+                            <h3>รอการชำระเงิน</h3>
+                            <p>กรุณาสแกน QR Code ด้านล่างเพื่อชำระเงิน</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Details -->
+                    <div class="payment-details">
+                        <p><strong>หมายเลขการชำระเงิน:</strong> <span id="paymentId">-</span></p>
+                        <p><strong>ร้าน:</strong> <span id="paymentShop">-</span></p>
+                        <p><strong>จำนวนเงิน:</strong> <span id="paymentAmount">0.00</span> บาท</p>
+                        <p><strong>เวลา:</strong> <span id="paymentTime">-</span></p>
+                    </div>
+                    
+                    <!-- QR Code Container -->
+                    <div class="qr-code-container">
+                        <div class="qr-code-wrapper">
+                            <img id="qrCodeImage" src="" alt="QR Code สำหรับชำระเงิน" class="qr-code-image">
+                            <div class="qr-code-overlay" id="qrCodeOverlay">
+                                <i class="fas fa-sync-alt fa-spin"></i>
+                                <p>กำลังสร้าง QR Code...</p>
+                            </div>
+                        </div>
+                        <p class="qr-instruction">สแกน QR Code นี้ผ่านแอปธนาคารหรือแอปชำระเงิน</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="backToMenuFromPayment">กลับไปหน้าเมนู</button>
+                <button class="btn btn-primary" onclick="app.checkPaymentStatus()">
+                    <i class="fas fa-sync-alt"></i> ตรวจสอบสถานะ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kitchen Access -->
+    <div class="kitchen-access">
+        <button class="btn-kitchen" id="accessKitchen">
+            <i class="fas fa-door-closed"></i> เข้าสู่ระบบครัว
+        </button>
+    </div>
+
+    <!-- Kitchen Password Modal -->
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal-content password-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-lock"></i> เข้าสู่ระบบครัว</h3>
+                <button class="close-modal" id="cancelPassword">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>กรุณากรอกรหัสผ่านเพื่อเข้าสู่ระบบครัว</p>
+                <div class="form-group">
+                    <div class="password-input-container">
+                        <input type="password" id="kitchenPassword" placeholder="กรุณากรอกรหัสผ่าน" class="form-input">
+                        <button class="password-toggle" id="passwordToggle">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="error-message" id="passwordError"></div>
+                    <div class="password-hint">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>รหัสผ่านเริ่มต้น: 123</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelPasswordBtn">ยกเลิก</button>
+                <button class="btn btn-primary" id="submitPassword">เข้าสู่ระบบ</button>
+            </div>
+        </div>
+    </div>
+
+ 
+<div class="modal-overlay" id="billModal">
+    <div class="modal-content bill-modal">
+        <div class="modal-header">
+            <h3><i class="fas fa-receipt"></i> ใบเสร็จรับเงิน</h3>
+            <button class="close-modal" id="closeBill">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="bill-content" id="billContent">
+                <!-- ใบเสร็จจะแสดงที่นี่ -->
+            </div>
+        </div>
+<div class="modal-footer">
+            <button class="btn btn-secondary" id="closeBillBtn">ปิด</button>
+            <button class="btn btn-primary" id="printBillBtn">
+                <i class="fas fa-print"></i> พิมพ์ใบเสร็จ
+            </button>
+        </div>
+    </div>
+</div>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4><i class="fas fa-utensils"></i> ร้านอาหารออนไลน์</h4>
+                    <p>วิทยาลัยอาชีวศึกษาลำปาง</p>
+                    <p>ระบบสั่งอาหารและชำระเงินออนไลน์</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4><i class="fas fa-clock"></i> เวลาเปิดบริการ</h4>
+                    <p>วันจันทร์ - ศุกร์: 06:30 - 13:00 น.</p>
+                    <p>วันเสาร์ - อาทิตย์: ปิดบริการ</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4><i class="fas fa-phone"></i> ติดต่อเรา</h4>
+                    <p>โทร: -</p>
+                    <p>Email: -</p>
+                    <p>ที่อยู่: วิทยาลัยอาชีวศึกษาลำปาง</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 ร้านอาหารออนไลน์ วิทยาลัยอาชีวศึกษาลำปาง. สงวนลิขสิทธิ์.</p>
+                <p>จัดทำโครงงานโดย</p>
+                <p>นายพรสุพัฒ ทาวี สาขาเทคโนโลยีสารสนเทศ</p>
+                <p>นายฤชายุส ทาวี สาขาเทคโนโลยีสารสนเทศ</p>
+                <p>นางสาวกานต์ศิริ ลึกแลบ สาขาเทคโนโลยีสารสนเทศ</p>
+            </div>
+        </div>
+    </footer>
+
+
+    
+<!-- เพิ่มการ import script -->
+<script type="module" src="/app.js"></script>
+
+<!-- เพิ่ม script สำหรับตรวจสอบรหัสผ่าน -->
+<script>
+// ฟังก์ชันแสดง/ซ่อนรหัสผ่าน
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordToggle = document.getElementById('passwordToggle');
+    if (passwordToggle) {
+        passwordToggle.addEventListener('click', function() {
+            const passwordInput = document.getElementById('kitchenPassword');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+        });
+    }
+});
+</script>
+    <!-- JavaScript -->
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Simple App.js -->
+    <script>
+        // โค้ด JavaScript ที่ใช้งานได้จริงทันที
+        // ไฟล์นี้จะโหลดก่อน ถ้าไฟล์ app.js หลักโหลดไม่ได้
+        
+        window.app = window.app || {
+            cart: [],
+            menuItems: [],
+            shops: [],
+            currentFilter: 'all',
+            currentShop: 'ป้าสี',
+            currentPayment: null,
+            isLoading: false,
+            
+            // ฟังก์ชันพื้นฐาน
+            init: function() {
+                console.log('🚀 เริ่มต้นแอปพลิเคชัน...');
+                this.bindEvents();
+                this.setupDemoData();
+                this.showNotification('ยินดีต้อนรับสู่ร้านอาหารออนไลน์', 'success');
+            },
+            
+            bindEvents: function() {
+                // Cart events
+                this.addEvent('#cartIcon', 'click', () => this.openCartModal());
+                this.addEvent('#closeCart', 'click', () => this.closeCartModal());
+                this.addEvent('#continueShopping', 'click', () => this.closeCartModal());
+                this.addEvent('#confirmOrder', 'click', () => this.confirmOrder());
+                
+                // Kitchen access
+                this.addEvent('#accessKitchen', 'click', () => this.openPasswordModal());
+                this.addEvent('#cancelPassword', 'click', () => this.closePasswordModal());
+                this.addEvent('#submitPassword', 'click', () => this.submitPassword());
+                
+                // Shop selector
+                this.addEvent('#shopSelector', 'change', (e) => {
+                    this.changeShop(e.target.value);
+                });
+                
+                // Filter buttons
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.filter-btn').forEach(b => {
+                            b.classList.remove('active');
+                        });
+                        e.target.classList.add('active');
+                        this.currentFilter = e.target.dataset.category;
+                        this.filterMenu();
+                    });
+                });
+                
+                // Modal overlay click
+                document.querySelectorAll('.modal-overlay').forEach(modal => {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            modal.classList.remove('active');
+                        }
+                    });
+                });
+            },
+            
+            addEvent: function(selector, event, handler) {
+                const element = document.querySelector(selector);
+                if (element) {
+                    element.addEventListener(event, handler);
+                    return true;
+                }
+                return false;
+            },
+            
+            setupDemoData: function() {
+                // ตั้งค่าข้อมูลตัวอย่าง
+                const shops = [
+                    { name: 'ป้าสี', description: 'อาหารตามสั่งและก๋วยเตี๋ยว' },
+                    { name: 'ป้าเปิ้ลสุดสวย', description: 'อาหารตามสั่ง' },
+                    { name: 'ป้ามิตรสุดเก๋', description: 'ก๋วยเตี๋ยวสูตรเด็ด' }
+                ];
+                
+                const menuItems = [
+                    { 
+                        id: '1', 
+                        name: 'ข้าวผัดปู', 
+                        description: 'ข้าวผัดปูเนื้อแน่น', 
+                        price: 65, 
+                        category: 'food', 
+                        shop: 'ป้าสี',
+                        imageUrl: 'https://images.unsplash.com/photo-1585937421612-70ca003675ed?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'
+                    },
+                    { 
+                        id: '2', 
+                        name: 'ก๋วยเตี๋ยวหมูน้ำตก', 
+                        description: 'ก๋วยเตี๋ยวหมูน้ำตกสูตรเด็ด', 
+                        price: 50, 
+                        category: 'noodle', 
+                        shop: 'ป้าสี',
+                        imageUrl: 'https://images.unsplash.com/photo-1559314809-2b99056a8c4a?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'
+                    },
+                    { 
+                        id: '3', 
+                        name: 'ผัดไทย', 
+                        description: 'ผัดไทยสูตรดั้งเดิม', 
+                        price: 60, 
+                        category: 'food', 
+                        shop: 'ป้าสี',
+                        imageUrl: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'
+                    },
+                    { 
+                        id: '4', 
+                        name: 'ชาเย็น', 
+                        description: 'ชาเย็นหอมละมุน', 
+                        price: 20, 
+                        category: 'drink', 
+                        shop: 'ป้าสี',
+                        imageUrl: 'https://images.unsplash.com/photo-1561122566-5dd0e9cf36b32?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'
+                    },
+                    { 
+                        id: '5', 
+                        name: 'บัวลอยไข่หวาน', 
+                        description: 'บัวลอยไข่หวานน้ำกะทิ', 
+                        price: 35, 
+                        category: 'dessert', 
+                        shop: 'ป้าสี',
+                        imageUrl: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'
+                    },
+                    { 
+                        id: '6', 
+                        name: 'ส้มตำไทย', 
+                        description: 'ส้มตำไทยแบบดั้งเดิม', 
+                        price: 40, 
+                        category: 'isan', 
+                        shop: 'ป้าสี',
+                        imageUrl: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'
+                    }
+                ];
+                
+                // อัพเดทข้อมูลร้าน
+                const shopSelector = document.getElementById('shopSelector');
+                if (shopSelector) {
+                    shopSelector.innerHTML = shops.map(shop => 
+                        `<option value="${shop.name}">${shop.name} - ${shop.description}</option>`
+                    ).join('');
+                }
+                
+                // อัพเดทข้อมูลร้านปัจจุบัน
+                this.updateCurrentShopInfo();
+                
+                // แสดงเมนู
+                this.menuItems = menuItems;
+                this.renderMenuItems();
+                
+                console.log('✅ โหลดข้อมูลตัวอย่างสำเร็จ');
+            },
+            
+            updateCurrentShopInfo: function() {
+                const currentShopInfo = document.getElementById('currentShopInfo');
+                if (currentShopInfo) {
+                    currentShopInfo.innerHTML = `
+                        <i class="fas fa-store"></i>
+                        <div class="current-shop-content">
+                            <div class="shop-details">
+                                <span class="shop-name">${this.currentShop}</span>
+                                <span class="shop-description">อาหารตามสั่งและก๋วยเตี๋ยว</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+            
+            renderMenuItems: function() {
+                const menuGrid = document.getElementById('menuGrid');
+                if (!menuGrid) return;
+                
+                let filteredItems = this.menuItems;
+                if (this.currentFilter !== 'all') {
+                    filteredItems = this.menuItems.filter(item => item.category === this.currentFilter);
+                }
+                
+                if (filteredItems.length === 0) {
+                    menuGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-utensils"></i>
+                            <h3>ไม่มีเมนูในร้าน ${this.currentShop}</h3>
+                            <p>กรุณาเลือกร้านอื่นหรือหมวดหมู่อื่น</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                menuGrid.innerHTML = filteredItems.map(item => {
+                    const cartItem = this.cart.find(ci => ci.id === item.id);
+                    const quantity = cartItem ? cartItem.quantity : 0;
+                    
+                    return `
+                        <div class="product-card">
+                            <img src="${item.imageUrl}" 
+                                 alt="${item.name}" 
+                                 class="product-image"
+                                 onerror="this.src='https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'">
+                            <div class="product-info">
+                                <div class="product-header">
+                                    <div class="product-name">${item.name}</div>
+                                    <div class="product-price">${item.price.toFixed(2)} บาท</div>
+                                </div>
+                                <p class="product-description">${item.description}</p>
+                                <div class="product-category">${this.getCategoryName(item.category)}</div>
+                                <div class="shop-badge">${item.shop}</div>
+                                <div class="product-controls">
+                                    <div class="quantity-controls">
+                                        <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                                        <span class="quantity-display">${quantity}</span>
+                                        <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                                    </div>
+                                    <button class="add-to-cart-btn" data-id="${item.id}">
+                                        ${quantity > 0 ? 'อัปเดต' : 'เพิ่ม'} ในตะกร้า
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                // ผูกเหตุการณ์สินค้า
+                this.bindProductEvents();
+            },
+            
+            getCategoryName: function(category) {
+                const categories = {
+                    'food': 'อาหารตามสั่ง',
+                    'noodle': 'ก๋วยเตี๋ยว',
+                    'dessert': 'ของหวาน',
+                    'drink': 'เครื่องดื่ม',
+                    'isan': 'อาหารอีสาน',
+                    'all': 'ทั้งหมด'
+                };
+                return categories[category] || category;
+            },
+            
+            bindProductEvents: function() {
+                // ปุ่มลบ
+                document.querySelectorAll('.quantity-btn.minus').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.dataset.id;
+                        this.updateCartItem(id, -1);
+                    });
+                });
+                
+                // ปุ่มเพิ่ม
+                document.querySelectorAll('.quantity-btn.plus').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.dataset.id;
+                        this.updateCartItem(id, 1);
+                    });
+                });
+                
+                // ปุ่มเพิ่มในตะกร้า
+                document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.target.dataset.id;
+                        const item = this.menuItems.find(item => item.id === id);
+                        if (item) {
+                            const cartItem = this.cart.find(ci => ci.id === id);
+                            const quantity = cartItem ? cartItem.quantity + 1 : 1;
+                            this.addToCart(item, quantity);
+                        }
+                    });
+                });
+            },
+            
+            updateCartItem: function(id, change) {
+                const item = this.menuItems.find(item => item.id === id);
+                if (!item) return;
+                
+                const cartItemIndex = this.cart.findIndex(ci => ci.id === id);
+                
+                if (cartItemIndex >= 0) {
+                    const newQuantity = this.cart[cartItemIndex].quantity + change;
+                    
+                    if (newQuantity <= 0) {
+                        this.cart.splice(cartItemIndex, 1);
+                        this.showNotification(`ลบ ${item.name} ออกจากตะกร้า`, 'info');
+                    } else {
+                        this.cart[cartItemIndex].quantity = newQuantity;
+                        this.showNotification(`อัพเดท ${item.name} เป็น ${newQuantity} ชิ้น`, 'success');
+                    }
+                } else if (change > 0) {
+                    this.cart.push({
+                        ...item,
+                        quantity: 1
+                    });
+                    this.showNotification(`เพิ่ม ${item.name} ลงตะกร้า`, 'success');
+                }
+                
+                this.updateCartCount();
+                this.renderMenuItems();
+            },
+            
+            addToCart: function(item, quantity) {
+                const cartItemIndex = this.cart.findIndex(ci => ci.id === item.id);
+                
+                if (cartItemIndex >= 0) {
+                    this.cart[cartItemIndex].quantity = quantity;
+                } else {
+                    this.cart.push({
+                        ...item,
+                        quantity: quantity
+                    });
+                }
+                
+                this.updateCartCount();
+                this.renderMenuItems();
+                this.showNotification(`เพิ่ม ${item.name} ลงตะกร้า`, 'success');
+            },
+            
+            updateCartCount: function() {
+                const cartCount = document.getElementById('cartCount');
+                if (cartCount) {
+                    const totalItems = this.cart.reduce((sum, item) => sum + item.quantity, 0);
+                    cartCount.textContent = totalItems;
+                    cartCount.style.display = totalItems > 0 ? 'block' : 'none';
+                }
+            },
+            
+            openCartModal: function() {
+                this.renderCartItems();
+                document.getElementById('cartModal').classList.add('active');
+            },
+            
+            closeCartModal: function() {
+                document.getElementById('cartModal').classList.remove('active');
+            },
+            
+            renderCartItems: function() {
+                const cartItems = document.getElementById('cartItems');
+                const totalItems = document.getElementById('totalItems');
+                const totalPrice = document.getElementById('totalPrice');
+                const emptyCartState = document.getElementById('emptyCartState');
+                const cartItemsContainer = document.getElementById('cartItemsContainer');
+                
+                if (this.cart.length === 0) {
+                    if (emptyCartState) emptyCartState.style.display = 'block';
+                    if (cartItemsContainer) cartItemsContainer.style.display = 'none';
+                    if (totalItems) totalItems.textContent = '0';
+                    if (totalPrice) totalPrice.textContent = '0.00';
+                    return;
+                }
+                
+                if (emptyCartState) emptyCartState.style.display = 'none';
+                if (cartItemsContainer) cartItemsContainer.style.display = 'block';
+                
+                if (cartItems) {
+                    cartItems.innerHTML = this.cart.map(item => {
+                        const itemTotal = item.price * item.quantity;
+                        return `
+                            <div class="cart-item">
+                                <div class="cart-item-info">
+                                    <div class="cart-item-name">${item.name}</div>
+                                    <div class="cart-item-shop">ร้าน: ${item.shop}</div>
+                                    <div class="cart-item-price">${item.price.toFixed(2)} บาท</div>
+                                </div>
+                                <div class="cart-item-quantity">
+                                    <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                                    <span class="quantity-display">${item.quantity}</span>
+                                    <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                                </div>
+                                <div class="cart-item-total">${itemTotal.toFixed(2)} บาท</div>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    // ผูกเหตุการณ์ในตะกร้า
+                    cartItems.querySelectorAll('.quantity-btn.minus').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const id = e.target.dataset.id;
+                            this.updateCartItem(id, -1);
+                            this.renderCartItems();
+                        });
+                    });
+                    
+                    cartItems.querySelectorAll('.quantity-btn.plus').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const id = e.target.dataset.id;
+                            this.updateCartItem(id, 1);
+                            this.renderCartItems();
+                        });
+                    });
+                }
+                
+                if (totalItems) {
+                    totalItems.textContent = this.cart.reduce((sum, item) => sum + item.quantity, 0);
+                }
+                
+                if (totalPrice) {
+                    totalPrice.textContent = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2);
+                }
+            },
+            
+            confirmOrder: function() {
+                if (this.cart.length === 0) {
+                    this.showNotification('กรุณาเลือกสินค้าก่อนยืนยันคำสั่งซื้อ', 'warning');
+                    return;
+                }
+                
+                const total = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                this.showNotification(`ยืนยันคำสั่งซื้อสำเร็จ! ยอดรวม: ${total.toFixed(2)} บาท`, 'success');
+                this.closeCartModal();
+                
+                // เคลียร์ตะกร้า
+                this.cart = [];
+                this.updateCartCount();
+                this.renderMenuItems();
+            },
+            
+            filterMenu: function() {
+                this.renderMenuItems();
+                this.showNotification(`กรองเมนู: ${this.getCategoryName(this.currentFilter)}`, 'info');
+            },
+            
+            changeShop: function(shopName) {
+                if (!shopName) return;
+                
+                this.currentShop = shopName;
+                this.updateCurrentShopInfo();
+                this.showNotification(`เปลี่ยนเป็นร้าน: ${shopName}`, 'success');
+                
+                // เคลียร์ตะกร้า
+                this.cart = [];
+                this.updateCartCount();
+                
+                // กรองเมนู (ในตัวอย่างนี้ยังใช้เมนูเดิม)
+                this.filterMenu();
+            },
+            
+            openPasswordModal: function() {
+                document.getElementById('passwordModal').classList.add('active');
+                document.getElementById('kitchenPassword').focus();
+            },
+            
+            closePasswordModal: function() {
+                document.getElementById('passwordModal').classList.remove('active');
+                document.getElementById('kitchenPassword').value = '';
+                document.getElementById('passwordError').textContent = '';
+            },
+            
+            submitPassword: function() {
+                const password = document.getElementById('kitchenPassword').value;
+                const errorElement = document.getElementById('passwordError');
+                
+                if (password === '123') {
+                    this.showNotification('เข้าสู่ระบบครัวสำเร็จ', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'kitchen.html';
+                    }, 1000);
+                } else {
+                    errorElement.textContent = 'รหัสผ่านไม่ถูกต้อง';
+                }
+            },
+            
+            showLoading: function(show, message = 'กำลังโหลด...') {
+                const loadingElement = document.getElementById('global-loading');
+                const loadingText = document.querySelector('.loading-text');
+                
+                if (loadingElement && loadingText) {
+                    loadingText.textContent = message;
+                    loadingElement.style.display = show ? 'flex' : 'none';
+                }
+            },
+            
+            showNotification: function(message, type = 'info') {
+                console.log(`📢 Notification [${type}]: ${message}`);
+                
+                // สร้าง element notification แบบง่าย
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                
+                const colors = {
+                    'success': '#2ecc71',
+                    'error': '#e74c3c',
+                    'warning': '#f39c12',
+                    'info': '#3498db'
+                };
+                
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 15px;">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 
+                                         type === 'error' ? 'exclamation-circle' : 
+                                         type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${colors[type] || colors.info};
+                    color: white;
+                    border-radius: 5px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    z-index: 9999;
+                    animation: slideIn 0.3s ease-out;
+                    max-width: 300px;
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 3000);
+                
+                // เพิ่ม animation styles ถ้ายังไม่มี
+                if (!document.querySelector('#notification-styles')) {
+                    const style = document.createElement('style');
+                    style.id = 'notification-styles';
+                    style.textContent = `
+                        @keyframes slideIn {
+                            from { transform: translateX(100%); opacity: 0; }
+                            to { transform: translateX(0); opacity: 1; }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+            }
+        };
+        
+        // เริ่มต้น app เมื่อ DOM พร้อม
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📄 DOM โหลดเสร็จแล้ว');
+            app.init();
+        });
+        
+        // Error handler
+        window.addEventListener('error', function(e) {
+            console.error('Global error:', e.error);
+            app.showNotification('เกิดข้อผิดพลาดในระบบ', 'error');
+        });
+    </script>
+    
+    <!-- Try to load main app.js -->
+    <script>
+        // พยายามโหลด app.js หลัก
+        function loadMainApp() {
+            const script = document.createElement('script');
+            script.src = 'app.js';
+            script.onload = function() {
+                console.log('✅ โหลด app.js สำเร็จ');
+                // ถ้า app หลักโหลดสำเร็จ ให้เริ่มต้นใหม่
+                if (window.app && window.app.init) {
+                    window.app.init();
+                }
+            };
+            script.onerror = function() {
+                console.warn('⚠️ ไม่สามารถโหลด app.js ได้ ใช้ระบบตัวอย่าง');
+                app.showNotification('ใช้ระบบตัวอย่าง', 'info');
+            };
+            document.head.appendChild(script);
+        }
+        
+        // รอให้ DOM พร้อมก่อน
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadMainApp);
+        } else {
+            loadMainApp();
+        }
+        
+    </script>
+
+   
+
+<script type="module">
+    // เพิ่มฟังก์ชันซิงค์ข้อมูลใน app
+    import syncService from '../app/sync-service.js';
+    
+    // ฟังก์ชันสำหรับบังคับซิงค์
+    window.app.forceSync = async function() {
+        this.showLoading(true, 'กำลังอัพเดทเมนู...');
+        try {
+            const result = await syncService.syncData();
+            if (result.success) {
+                this.showNotification('อัพเดทเมนูสำเร็จ!', 'success');
+                // โหลดเมนูใหม่
+                await this.loadMenuFromJSON();
+                this.renderMenuItems();
+            } else {
+                this.showNotification('ไม่สามารถอัพเดทเมนูได้', 'error');
+            }
+        } catch (error) {
+            console.error('Sync error:', error);
+        } finally {
+            this.showLoading(false);
+        }
+    };
+    
+    // ตั้งค่าการซิงค์อัตโนมัติ
+    document.addEventListener('DOMContentLoaded', () => {
+        // เริ่มซิงค์อัตโนมัติทุก 10 นาที
+        syncService.startAutoSync(10);
+        
+        // อัพเดทเวลาใน footer
+        syncService.addEventListener('syncSuccess', (e) => {
+            const timeElement = document.getElementById('lastSyncTime');
+            if (timeElement) {
+                timeElement.textContent = new Date().toLocaleTimeString('th-TH');
+            }
+        });
+    });
+
+    
+</script>
+</body>
+</html>

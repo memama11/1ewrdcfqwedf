@@ -1,0 +1,94 @@
+{
+  "menuItems": [
+    {
+      "id": "1",
+      "name": "ข้าวผัดปู",
+      "description": "ข้าวผัดปูเนื้อแน่น",
+      "price": 65,
+      "category": "food",
+      "shop": "ป้าสี",
+      "imageUrl": "https://images.unsplash.com/photo-1585937421612-70ca003675ed?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    },
+    {
+      "id": "2",
+      "name": "ก๋วยเตี๋ยวหมูน้ำตก",
+      "description": "ก๋วยเตี๋ยวหมูน้ำตกสูตรเด็ด",
+      "price": 50,
+      "category": "noodle",
+      "shop": "ป้าสี",
+      "imageUrl": "https://images.unsplash.com/photo-1559314809-2b99056a8c4a?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    },
+    {
+      "id": "3",
+      "name": "ผัดไทย",
+      "description": "ผัดไทยสูตรดั้งเดิม",
+      "price": 60,
+      "category": "food",
+      "shop": "ป้าสี",
+      "imageUrl": "https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    },
+    {
+      "id": "4",
+      "name": "ชาเย็น",
+      "description": "ชาเย็นหอมละมุน",
+      "price": 20,
+      "category": "drink",
+      "shop": "ป้าสี",
+      "imageUrl": "https://images.unsplash.com/photo-1561122566-5dd0e9cf36b32?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    },
+    {
+      "id": "5",
+      "name": "บัวลอยไข่หวาน",
+      "description": "บัวลอยไข่หวานน้ำกะทิ",
+      "price": 35,
+      "category": "dessert",
+      "shop": "ป้าสี",
+      "imageUrl": "https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    },
+    {
+      "id": "6",
+      "name": "ส้มตำไทย",
+      "description": "ส้มตำไทยแบบดั้งเดิม",
+      "price": 40,
+      "category": "isan",
+      "shop": "ป้าสี",
+      "imageUrl": "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    },
+    {
+      "id": "7",
+      "name": "ข้าวกระเพราไก่",
+      "description": "กระเพราไก่ไข่ดาว",
+      "price": 50,
+      "category": "food",
+      "shop": "ป้าเปิ้ลสุดสวย",
+      "imageUrl": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    },
+    {
+      "id": "8",
+      "name": "ข้าวกะเพราหมู",
+      "description": "กะเพราหมูสับ",
+      "price": 45,
+      "category": "food",
+      "shop": "ป้าเปิ้ลสุดสวย",
+      "imageUrl": "https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    },
+    {
+      "id": "9",
+      "name": "ก๋วยเตี๋ยวเรือ",
+      "description": "ก๋วยเตี๋ยวเรือน้ำตก",
+      "price": 55,
+      "category": "noodle",
+      "shop": "ป้ามิตรสุดเก๋",
+      "imageUrl": "https://images.unsplash.com/photo-1559314809-2b99056a8c4a?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+      "available": true
+    }
+  ]
+}

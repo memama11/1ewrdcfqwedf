@@ -1,0 +1,66 @@
+{
+  "shop": "ร้านของคุณ",
+  "description": "เมนูอาหารไทยอร่อยแท้",
+  "categories": [
+    {
+      "id": "food",
+      "name": "อาหารจานหลัก",
+      "items": [
+        {
+          "name": "ข้าวผัดกุ้ง",
+          "description": "ข้าวผัดกับกุ้งสดและผักนานาชนิด",
+          "price": 65,
+          "available": true
+        },
+        {
+          "name": "ข้าวผัดหมู",
+          "description": "ข้าวผัดกับหมูสับและไข่ดาว",
+          "price": 55,
+          "available": true
+        },
+        {
+          "name": "ข้าวกระเพราไก่",
+          "description": "กระเพราไก่ไข่ดาว",
+          "price": 50,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "noodle",
+      "name": "ก๋วยเตี๋ยว",
+      "items": [
+        {
+          "name": "ก๋วยเตี๋ยวต้มยำกุ้ง",
+          "description": "ก๋วยเตี๋ยวต้มยำรสเด็ดใส่กุ้งสด",
+          "price": 50,
+          "available": true
+        },
+        {
+          "name": "ก๋วยเตี๋ยวเรือ",
+          "description": "ก๋วยเตี๋ยวเรือน้ำตก",
+          "price": 55,
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "drink",
+      "name": "เครื่องดื่ม",
+      "items": [
+        {
+          "name": "ชาเย็น",
+          "description": "ชาเย็นหอมละมุน",
+          "price": 20,
+          "available": true
+        },
+        {
+          "name": "น้ำอัดลม",
+          "description": "โค้ก/เป๊ปซี่",
+          "price": 25,
+          "available": true
+        }
+      ]
+    }
+  ]
+}
